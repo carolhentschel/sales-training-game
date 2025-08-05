@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overcoming Together - Sales Training Game</title>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.5/babel.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'sans-serif';
+            background: linear-gradient(135deg, #e3f2fd 0%, #e8eaf6 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .game-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-green {
+            background-color: #059669;
+        }
+        .btn-green:hover {
+            background-color: #047857;
+        }
+        .difficulty-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .difficulty-beginner {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+        .difficulty-intermediate {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #2563eb;
+            transition: width 0.3s ease;
+        }
+        .phase-intro {
+            background-color: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            padding: 24px;
+            border-radius: 8px;
+        }
+        .phase-discussion {
+            background-color: #dcfce7;
+            border-left: 4px solid #22c55e;
+            padding: 24px;
+            border-radius: 8px;
+        }
+        .phase-response {
+            background-color: #f3e8ff;
+            border-left: 4px solid #a855f7;
+            padding: 24px;
+            border-radius: 8px;
+        }
+        .phase-debrief {
+            background-color: #fed7aa;
+            border-left: 4px solid #f97316;
+            padding: 24px;
+            border-radius: 8px;
+        }
+        .team-response {
+            background-color: #f9fafb;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .text-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .text-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .grid {
+            display: grid;
+            gap: 24px;
+        }
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+        }
+        .card-blue {
+            background-color: #dbeafe;
+            border-color: #93c5fd;
+        }
+        .card-green {
+            background-color: #dcfce7;
+            border-color: #86efac;
+        }
+        .card-yellow {
+            background-color: #fef3c7;
+            border-color: #fde047;
+        }
+        .card-purple {
+            background-color: #f3e8ff;
+            border-color: #c4b5fd;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .mb-8 { margin-bottom: 32px; }
+        .mb-6 { margin-bottom: 24px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mt-4 { margin-top: 16px; }
+        .space-y-2 > * + * { margin-top: 8px; }
+        .space-y-3 > * + * { margin-top: 12px; }
+        .space-y-4 > * + * { margin-top: 16px; }
+        .space-y-6 > * + * { margin-top: 24px; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 8px; }
+        .gap-4 { gap: 16px; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        h1 { font-size: 2rem; font-weight: 700; color: #1f2937; margin: 0 0 8px 0; }
+        h2 { font-size: 1.5rem; font-weight: 600; color: #1f2937; margin: 0 0 12px 0; }
+        h3 { font-size: 1.25rem; font-weight: 600; color: #1f2937; margin: 0 0 12px 0; }
+        h4 { font-size: 1.1rem; font-weight: 600; color: #1f2937; margin: 0 0 8px 0; }
+        p { margin: 0 0 12px 0; line-height: 1.6; }
+        ul { margin: 0; padding-left: 20px; }
+        li { margin-bottom: 8px; line-height: 1.5; }
+        .icon { width: 20px; height: 20px; }
+        .icon-lg { width: 48px; height: 48px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+        
+        // Simple icon components to replace Lucide icons
+        const Users = () => React.createElement('span', {style: {fontSize: '24px'}}, '👥');
+        const MessageCircle = () => React.createElement('span', {style: {fontSize: '16px'}}, '💬');
+        const Star = () => React.createElement('span', {style: {fontSize: '16px'}}, '⭐');
+        const CheckCircle = () => React.createElement('span', {style: {fontSize: '16px'}}, '✅');
+        const ArrowRight = () => React.createElement('span', {style: {fontSize: '16px'}}, '→');
+        const RotateCcw = () => React.createElement('span', {style: {fontSize: '16px'}}, '🔄');
+
+        const AssistedLivingSalesGame = () => {
+            const [currentScenario, setCurrentScenario] = useState(0);
+            const [gamePhase, setGamePhase] = useState('intro');
+            const [teamResponses, setTeamResponses] = useState([]);
+            const [currentResponse, setCurrentResponse] = useState('');
+            const [completedScenarios, setCompletedScenarios] = useState([]);
+
+            const scenarios = [
+                {
+                    id: 1,
+                    title: "The Cost Concern",
+                    difficulty: "Beginner",
+                    situation: "Mrs. Johnson is touring your facility with her daughter Sarah. After showing them around, Sarah says: 'This place looks wonderful, but honestly, we just can't afford $4,500 a month. Mom's on a fixed income and we're already stretched thin with our own expenses.'",
+                    context: "Family seems genuinely interested but worried about finances. Mom appears to like the community but looks concerned when money is mentioned.",
+                    learningFocus: "Addressing financial objections with empathy and value presentation",
+                    expertTips: [
+                        "Acknowledge their concern without dismissing it",
+                        "Ask questions to understand their full financial picture",
+                        "Present value in terms of peace of mind and quality of life",
+                        "Discuss available payment options or financial assistance programs",
+                        "Compare costs to in-home care expenses"
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Not Ready Yet",
+                    difficulty: "Beginner",
+                    situation: "Mr. Thompson, 78, is visiting with his son Mike. After the tour, Mr. Thompson says: 'I appreciate you showing us around, but I'm not ready to give up my independence yet. I've been in my house for 40 years, and I can still take care of myself just fine.'",
+                    context: "Mr. Thompson seems defensive about his independence. His son looks worried but doesn't want to contradict his father.",
+                    learningFocus: "Addressing independence concerns and timing objections",
+                    expertTips: [
+                        "Validate his feelings about independence",
+                        "Reframe assisted living as supporting independence, not taking it away",
+                        "Ask about his current daily routine and challenges",
+                        "Discuss the social aspects and opportunities for engagement",
+                        "Suggest a trial stay or respite care option"
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Family Disagreement",
+                    difficulty: "Intermediate",
+                    situation: "The Martinez family is touring - Maria (the potential resident), her daughter Carmen, and son Roberto. After the tour, Roberto says: 'Mom, you'd be much better off staying with Carmen. We're family - we should take care of you.' Carmen looks stressed and whispers: 'Roberto, we've talked about this. I work full-time and can't give Mom the care she needs.'",
+                    context: "Clear family tension. Mom looks uncomfortable with the conflict. Carmen seems overwhelmed, Roberto appears to feel guilty about not being the primary caregiver.",
+                    learningFocus: "Navigating family dynamics and guilt around care decisions",
+                    expertTips: [
+                        "Address the room calmly without taking sides",
+                        "Acknowledge that this is a difficult decision for loving families",
+                        "Focus on what's best for Maria's wellbeing",
+                        "Discuss how professional care complements family involvement",
+                        "Suggest a family meeting with the care team to discuss concerns"
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "The Research Shopper",
+                    difficulty: "Intermediate",
+                    situation: "Mrs. Chen and her daughter have toured three facilities this week. The daughter says: 'We're comparing several places. The facility across town is $800 less per month and has a newer building. Your activities look nice, but we need to think about the financial difference over time.'",
+                    context: "Family is methodical in their approach. They have spreadsheets and are clearly price-shopping. Mom seems tired of the process.",
+                    learningFocus: "Competing on value rather than price, handling comparison shopping",
+                    expertTips: [
+                        "Congratulate them on being thorough in their research",
+                        "Ask what factors are most important beyond price",
+                        "Discuss the hidden costs of cheaper alternatives",
+                        "Highlight unique value propositions of your community",
+                        "Offer to connect them with current residents' families"
+                    ]
+                }
+            ];
+
+            const currentScenarioData = scenarios[currentScenario];
+
+            const handleAddResponse = () => {
+                if (currentResponse.trim()) {
+                    setTeamResponses([...teamResponses, {
+                        id: Date.now(),
+                        text: currentResponse,
+                        author: `Team Member ${teamResponses.length + 1}`
+                    }]);
+                    setCurrentResponse('');
+                }
+            };
+
+            const nextPhase = () => {
+                const phases = ['intro', 'discussion', 'response', 'debrief'];
+                const currentIndex = phases.indexOf(gamePhase);
+                if (currentIndex < phases.length - 1) {
+                    setGamePhase(phases[currentIndex + 1]);
+                }
+            };
+
+            const nextScenario = () => {
+                setCompletedScenarios([...completedScenarios, currentScenario]);
+                if (currentScenario < scenarios.length - 1) {
+                    setCurrentScenario(currentScenario + 1);
+                    setGamePhase('intro');
+                    setTeamResponses([]);
+                    setCurrentResponse('');
+                }
+            };
+
+            const resetGame = () => {
+                setCurrentScenario(0);
+                setGamePhase('intro');
+                setTeamResponses([]);
+                setCurrentResponse('');
+                setCompletedScenarios([]);
+            };
+
+            if (gamePhase === 'intro' && currentScenario === 0) {
+                return (
+                    <div className="container">
+                        <div className="game-container">
+                            <div className="text-center mb-8">
+                                <div className="flex justify-center items-center mb-4">
+                                    <Users />
+                                    <h1 style={{marginLeft: '12px'}}>Overcoming Together</h1>
+                                </div>
+                                <p style={{fontSize: '1.25rem', color: '#6b7280', marginBottom: '24px'}}>Collaborative Assisted Living Sales Training</p>
+                            </div>
+
+                            <div className="grid grid-2 mb-8">
+                                <div className="card card-blue">
+                                    <h3 style={{color: '#1e40af'}}>🎯 Game Objectives</h3>
+                                    <ul style={{color: '#1d4ed8'}}>
+                                        <li>Practice handling common objections</li>
+                                        <li>Build confidence through team collaboration</li>
+                                        <li>Learn from expert techniques and peer insights</li>
+                                        <li>Develop empathy for families' concerns</li>
+                                    </ul>
+                                </div>
+
+                                <div className="card card-green">
+                                    <h3 style={{color: '#166534'}}>🎮 How It Works</h3>
+                                    <ul style={{color: '#15803d'}}>
+                                        <li>Work together on real scenarios</li>
+                                        <li>Discuss approaches as a team</li>
+                                        <li>Practice responses collaboratively</li>
+                                        <li>Learn from expert tips and feedback</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div className="card card-yellow mb-8">
+                                <h4 style={{color: '#92400e'}}>💡 Remember</h4>
+                                <p style={{color: '#b45309'}}>This is a safe learning environment. Focus on collaboration, not competition. Every objection is an opportunity to help families make the best decision for their loved ones.</p>
+                            </div>
+
+                            <div className="text-center">
+                                <button 
+                                    onClick={() => setGamePhase('intro')}
+                                    className="btn"
+                                >
+                                    Start Training <ArrowRight />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="container">
+                    <div className="game-container">
+                        <div className="flex justify-between items-center mb-6">
+                            <div>
+                                <h1 style={{fontSize: '1.5rem'}}>Overcoming Together</h1>
+                                <p style={{color: '#6b7280'}}>Scenario {currentScenario + 1} of {scenarios.length}</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className={`difficulty-badge ${currentScenarioData.difficulty === 'Beginner' ? 'difficulty-beginner' : 'difficulty-intermediate'}`}>
+                                    {currentScenarioData.difficulty}
+                                </span>
+                                <button 
+                                    onClick={resetGame}
+                                    style={{background: 'none', border: 'none', padding: '8px', color: '#6b7280', cursor: 'pointer'}}
+                                >
+                                    <RotateCcw />
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="mb-6">
+                            <div className="flex justify-between mb-2">
+                                <span style={{fontSize: '14px', fontWeight: '500', color: '#374151'}}>Progress</span>
+                                <span style={{fontSize: '14px', color: '#6b7280'}}>{completedScenarios.length}/{scenarios.length} completed</span>
+                            </div>
+                            <div className="progress-bar">
+                                <div 
+                                    className="progress-fill"
+                                    style={{ width: `${(completedScenarios.length / scenarios.length) * 100}%` }}
+                                />
+                            </div>
+                        </div>
+
+                        {gamePhase === 'intro' && (
+                            <div className="space-y-6">
+                                <div className="phase-intro">
+                                    <h2 style={{color: '#1e40af'}}>{currentScenarioData.title}</h2>
+                                    <p style={{color: '#1d4ed8', marginBottom: '16px'}}><strong>Learning Focus:</strong> {currentScenarioData.learningFocus}</p>
+                                    <div style={{background: 'white', padding: '16px', borderRadius: '8px'}}>
+                                        <h4 style={{color: '#1f2937'}}>The Situation:</h4>
+                                        <p style={{color: '#374151', marginBottom: '12px'}}>{currentScenarioData.situation}</p>
+                                        <h4 style={{color: '#1f2937'}}>Context:</h4>
+                                        <p style={{color: '#6b7280'}}>{currentScenarioData.context}</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="text-center">
+                                    <button 
+                                        onClick={nextPhase}
+                                        className="btn"
+                                    >
+                                        Begin Team Discussion
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {gamePhase === 'discussion' && (
+                            <div className="space-y-6">
+                                <div className="phase-discussion">
+                                    <h2 style={{color: '#166534'}}>💬 Team Discussion Phase</h2>
+                                    <p style={{color: '#15803d'}}>Collaborate with your team to brainstorm how you would handle this objection. Share your ideas and discuss different approaches.</p>
+                                </div>
+
+                                <div className="card">
+                                    <h3 style={{color: '#1f2937'}}>Team Ideas & Approaches:</h3>
+                                    <div className="space-y-3 mb-4">
+                                        {teamResponses.map((response) => (
+                                            <div key={response.id} className="team-response">
+                                                <div className="flex items-start">
+                                                    <MessageCircle style={{marginRight: '8px', marginTop: '4px'}} />
+                                                    <div>
+                                                        <p style={{fontSize: '14px', fontWeight: '500', color: '#3b82f6', marginBottom: '4px'}}>{response.author}:</p>
+                                                        <p style={{color: '#374151'}}>{response.text}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="input-group">
+                                        <input
+                                            type="text"
+                                            value={currentResponse}
+                                            onChange={(e) => setCurrentResponse(e.target.value)}
+                                            placeholder="Share your approach or idea..."
+                                            className="text-input"
+                                            onKeyPress={(e) => e.key === 'Enter' && handleAddResponse()}
+                                        />
+                                        <button 
+                                            onClick={handleAddResponse}
+                                            className="btn btn-green"
+                                        >
+                                            Add Idea
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="text-center">
+                                    <button 
+                                        onClick={nextPhase}
+                                        className="btn"
+                                    >
+                                        See Expert Response Techniques
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {gamePhase === 'response' && (
+                            <div className="space-y-6">
+                                <div className="phase-response">
+                                    <h2 style={{color: '#7c3aed'}}>⭐ Expert Response Techniques</h2>
+                                    <p style={{color: '#8b5cf6'}}>Here are proven strategies for handling this type of objection:</p>
+                                </div>
+
+                                <div className="card card-purple">
+                                    <h3 style={{color: '#1f2937'}}>Key Techniques:</h3>
+                                    <div className="space-y-3">
+                                        {currentScenarioData.expertTips.map((tip, index) => (
+                                            <div key={index} className="flex items-start">
+                                                <Star style={{marginRight: '12px', marginTop: '4px'}} />
+                                                <p style={{color: '#374151'}}>{tip}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="card card-blue">
+                                    <h4 style={{color: '#1e40af'}}>💡 Pro Tip:</h4>
+                                    <p style={{color: '#1d4ed8'}}>Remember to listen actively and acknowledge their concerns before presenting solutions. Every objection shows they're engaged and considering your community.</p>
+                                </div>
+
+                                <div className="text-center">
+                                    <button 
+                                        onClick={nextPhase}
+                                        className="btn"
+                                    >
+                                        Team Debrief
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {gamePhase === 'debrief' && (
+                            <div className="space-y-6">
+                                <div className="phase-debrief">
+                                    <h2 style={{color: '#ea580c'}}>🤝 Team Debrief</h2>
+                                    <p style={{color: '#f97316'}}>Take a moment to discuss what you learned and how you'll apply these techniques.</p>
+                                </div>
+
+                                <div className="grid grid-2">
+                                    <div className="card">
+                                        <h3 style={{color: '#1f2937'}}>Discussion Questions:</h3>
+                                        <ul style={{color: '#374151'}}>
+                                            <li>Which expert technique resonated most with you?</li>
+                                            <li>How did your team's ideas compare to the expert tips?</li>
+                                            <li>What would you do differently next time?</li>
+                                            <li>How can you practice this in real situations?</li>
+                                        </ul>
+                                    </div>
+
+                                    <div className="card card-green">
+                                        <h3 style={{color: '#166534'}}>Key Takeaways:</h3>
+                                        <ul style={{color: '#15803d'}}>
+                                            <li>Objections show engagement, not rejection</li>
+                                            <li>Listen first, then respond with empathy</li>
+                                            <li>Focus on value, not just features</li>
+                                            <li>Every family situation is unique</li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div className="text-center">
+                                    {currentScenario < scenarios.length - 1 ? (
+                                        <button 
+                                            onClick={nextScenario}
+                                            className="btn btn-green"
+                                        >
+                                            <CheckCircle style={{marginRight: '8px'}} />
+                                            Next Scenario
+                                        </button>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            <div className="card card-green">
+                                                <h3 style={{color: '#166534'}}>🎉 Training Complete!</h3>
+                                                <p style={{color: '#15803d'}}>Congratulations! Your team has completed all scenarios and is ready to handle objections with confidence and empathy.</p>
+                                            </div>
+                                            <button 
+                                                onClick={resetGame}
+                                                className="btn"
+                                            >
+                                                Practice Again
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<AssistedLivingSalesGame />, document.getElementById('root'));
+    </script>
+</body>
+</html>
